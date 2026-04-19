@@ -14,6 +14,7 @@ import { Menu, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
+  { label: "About", href: "/about" },
   { label: "Packages", href: "/packages" },
   { label: "Dashboard", href: "/dashboard" },
 ];
