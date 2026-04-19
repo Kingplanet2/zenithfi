@@ -1,13 +1,128 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// prisma/schema.prisma
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
+}
+
+// ================================
+// USER
+// Synced from Clerk via webhook
+// ================================
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  firstName String?
+  lastName  String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  selections UserPackageSelection[]
+
+  @@index([clerkId])
+  @@index([email])
+  @@map("users")
+}
+
+// ================================
+// INVESTMENT PACKAGE
+// Admin configures these
+// ================================
+model Package {
+  id                 String   @id @default(cuid())
+  name               String
+  tier               Tier     @unique
+  minAmountUsd       Float
+  returnPercentage   Float
+  durationDays       Int
+  btcWalletAddress   String?
+  usdtWalletAddress  String?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  selections UserPackageSelection[]
+
+  @@map("packages")
+}
+
+// ================================
+// USER PACKAGE SELECTION
+// Created when a user picks a package
+// ================================
+model UserPackageSelection {
+  id          String            @id @default(cuid())
+  userId      String
+  packageId   String
+  cryptoType  CryptoType
+  amountUsd   Float             @default(0)
+  status      SelectionStatus   @default(PENDING)
+  roiBalance  Float             @default(0)  // Admin-editable ROI figure
+  paymentSentAt DateTime?       // When user clicked "I have sent payment"
+  confirmedAt   DateTime?       // When payment was detected on-chain
+  expiresAt     DateTime?       // Payment window expiry (30 min from creation)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([packageId])
+  @@index([status])
+  @@map("user_package_selections")
+}
+
+// ================================
+// ADMIN AUDIT LOG
+// Tracks admin actions for accountability
+// ================================
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminId     String   // Clerk ID of the admin
+  action      String   // e.g. "UPDATE_PACKAGE", "UPDATE_WALLET", "UPDATE_ROI"
+  targetType  String   // e.g. "package", "user", "selection"
+  targetId    String   // ID of the affected record
+  oldValue    Json?    // Snapshot before change
+  newValue    Json?    // Snapshot after change
+  createdAt   DateTime @default(now())
+
+  @@index([adminId])
+  @@index([targetType, targetId])
+  @@map("admin_audit_logs")
+}
+
+// ================================
+// ENUMS
+// ================================
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Tier {
+  STARTER
+  BASIC
+  STANDARD
+  PREMIUM
+  ELITE
+}
+
+enum CryptoType {
+  BTC
+  USDT
+}
+
+enum SelectionStatus {
+  PENDING       // Package selected, awaiting payment
+  PAYMENT_SENT  // User clicked "I have sent payment"
+  CONFIRMED     // Payment detected on-chain
+  ACTIVE        // Investment is running
+  COMPLETED     // Duration elapsed, ROI paid out
+  CANCELLED     // Expired or user cancelled
 }
