@@ -1,11 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
-import { User } from "@prisma/client";
+import type { User } from "@prisma/client";
 
-/**
- * Returns the current user's database record.
- * Throws if unauthenticated.
- */
 export async function getCurrentUser(): Promise<User> {
   const { userId } = await auth();
 
@@ -24,9 +20,6 @@ export async function getCurrentUser(): Promise<User> {
   return user;
 }
 
-/**
- * Returns true if the current user is an admin.
- */
 export async function isAdmin(): Promise<boolean> {
   try {
     const { userId } = await auth();

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import { Linkedin, Twitter } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 const team = [
   {
@@ -106,10 +106,10 @@ export default function TeamSection() {
               {/* Social links — anonymous so no real links */}
               <div className="flex items-center justify-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center cursor-pointer hover:bg-white/10 transition-colors">
-                  <Linkedin className="w-3.5 h-3.5 text-muted" />
+                  <ExternalLink className="w-3.5 h-3.5 text-muted" />
                 </div>
                 <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center cursor-pointer hover:bg-white/10 transition-colors">
-                  <Twitter className="w-3.5 h-3.5 text-muted" />
+                  <ExternalLink className="w-3.5 h-3.5 text-muted" />
                 </div>
               </div>
             </motion.div>
@@ -142,7 +142,7 @@ export default function TeamSection() {
           ].map((item, i) => (
             <div
               key={item.title}
-              className="p-5 rounded-2xl border border-white/5 bg-white/[0.02] text-center"
+              className="p-5 rounded-2xl border border-white/5 bg-white/2 text-center"
             >
               <div className="w-2 h-2 rounded-full bg-gold mx-auto mb-3" />
               <h4 className="font-heading font-semibold text-base mb-2">

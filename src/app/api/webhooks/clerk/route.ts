@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   }
 
   // Get Svix headers for verification
-  const headerPayload = headers();
+  const headerPayload = await headers();
   const svix_id = headerPayload.get("svix-id");
   const svix_timestamp = headerPayload.get("svix-timestamp");
   const svix_signature = headerPayload.get("svix-signature");
@@ -22,7 +22,6 @@ export async function POST(req: Request) {
     return new NextResponse("Missing svix headers", { status: 400 });
   }
 
-  // Verify the webhook
   const payload = await req.json();
   const body = JSON.stringify(payload);
   const wh = new Webhook(WEBHOOK_SECRET);
@@ -41,7 +40,6 @@ export async function POST(req: Request) {
 
   const eventType = evt.type;
 
-  // Handle user.created
   if (eventType === "user.created") {
     const { id, email_addresses, first_name, last_name } = evt.data;
     const primaryEmail = email_addresses[0]?.email_address;
@@ -59,11 +57,8 @@ export async function POST(req: Request) {
         role: "USER",
       },
     });
-
-    console.log(`✅ Created user: ${primaryEmail}`);
   }
 
-  // Handle user.updated
   if (eventType === "user.updated") {
     const { id, email_addresses, first_name, last_name } = evt.data;
     const primaryEmail = email_addresses[0]?.email_address;
@@ -76,17 +71,13 @@ export async function POST(req: Request) {
         lastName: last_name ?? null,
       },
     });
-
-    console.log(`✅ Updated user: ${id}`);
   }
 
-  // Handle user.deleted
   if (eventType === "user.deleted") {
     const { id } = evt.data;
     await prisma.user.deleteMany({
       where: { clerkId: id as string },
     });
-    console.log(`✅ Deleted user: ${id}`);
   }
 
   return new NextResponse("Webhook processed", { status: 200 });
